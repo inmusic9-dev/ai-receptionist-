@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 리셉션 (가칭) — 놓친 전화가 경쟁사로 가는 사이, AI가 예약까지 받아드립니다</title>
+<meta name="description" content="사장님이 시술·정비·진료 중인 사이 놓친 전화, AI 접수원이 대신 받아 예약 날짜·시간까지 잡고 확인 문자와 사장님 알림까지 보내드립니다. 번호 변경 없음, 설치 3시간, 14일 무료 파일럿. 월 3.9만 원부터.">
+<meta name="theme-color" content="#0f2440">
+<meta property="og:title" content="AI 리셉션 (가칭) — 놓친 전화가 경쟁사로 갑니다">
+<meta property="og:description" content="AI 접수원이 부재중 전화를 받아 예약까지 잡습니다. 14일 무료 파일럿 · 첫 달 예약 0건이면 100% 환불.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f2440'/%3E%3Cpath d='M11 8c1 0 1.6.6 2 1.6l.9 2.2c.3.8.1 1.6-.5 2.1l-1.1 1c1 2 2.6 3.6 4.6 4.6l1-1.1c.5-.6 1.3-.8 2.1-.5l2.2.9c1 .4 1.6 1 1.6 2 0 2.2-1.8 4-4 4C13.6 24.8 7.2 18.4 7.2 12c0-2.2 1.8-4 4-4z' fill='%23ff7a3d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-contact-phone="010-4224-6481" data-contact-email="" data-contact-kakao="" data-demo-number="">
+
+<a class="skip-link" href="#main">본문 바로가기</a>
+
+<!-- ══════════════════════════ HEADER ══════════════════════════ -->
+<header class="site-header" id="siteHeader">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="AI 리셉션 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+      </span>
+      <span class="brand-name">AI 리셉션<small>가칭</small></span>
+    </a>
+
+    <nav class="nav" id="siteNav" aria-label="주요 메뉴">
+      <a href="#problem">왜 필요한가</a>
+      <a href="#service">서비스</a>
+      <a href="#calculator">손실 계산기</a>
+      <a href="#demo">데모</a>
+      <a href="#pricing">요금제</a>
+      <a href="#faq">FAQ</a>
+      <a class="nav-apply" href="#apply">14일 무료 파일럿 신청 →</a>
+    </nav>
+
+    <div class="header-cta">
+      <a class="btn btn-primary btn-sm" href="#apply">14일 무료 신청</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="siteNav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ══════════════════════════ HERO ══════════════════════════ -->
+  <section class="hero" id="top">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow reveal"><span class="pulse-dot" aria-hidden="true"></span>소상공인 전화 응대 AI · 14일 무료 파일럿</p>
+        <h1 class="hero-title reveal"><span class="hero-line">사장님이 시술·정비 중인 사이,</span><span class="hero-line">놓친 전화가 <em>경쟁사로</em> 갑니다</span></h1>
+        <p class="hero-lead reveal">AI 접수원이 대신 받아서, 예약 날짜·시간까지 잡고 확인 문자와 사장님 알림까지 보내드립니다. <strong>매장 번호는 그대로</strong>, 설치 3시간이면 끝납니다.</p>
+        <div class="hero-actions reveal">
+          <a class="btn btn-primary btn-lg" href="#apply">14일 무료 파일럿 신청 <span aria-hidden="true">→</span></a>
+          <a class="btn btn-outline btn-lg" href="#demo">데모 대화 들어보기</a>
+        </div>
+        <ul class="hero-trust reveal">
+          <li>번호 변경 없음</li>
+          <li>카드 등록 없음 · 자동 유료 전환 없음</li>
+          <li>월 단위 해지</li>
+        </ul>
+        <dl class="hero-stats reveal">
+          <div>
+            <dt>65.6%</dt>
+            <dd>부재중 전화, 신규 손님은 그대로 유실<sup>1)</sup></dd>
+          </div>
+          <div>
+            <dt>3시간</dt>
+            <dd>착신전환부터 첫 통화까지 설치</dd>
+          </div>
+          <div>
+            <dt>1.8건</dt>
+            <dd>스탠다드 요금 본전 예약<small>(객단가 5만 원 기준)</small></dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="hero-visual reveal" aria-hidden="true">
+        <div class="hero-orbit hero-orbit--a"></div>
+        <div class="hero-orbit hero-orbit--b"></div>
+        <div class="call-card">
+          <div class="call-card-top">
+            <span class="live-pill"><i></i>AI 접수원 통화 중</span>
+            <span class="call-timer">00:14</span>
+          </div>
+          <div class="call-card-caller">
+            <span class="avatar">고객</span>
+            <div>
+              <strong>010-0000-5678</strong>
+              <span>신규 고객 · 예약 문의</span>
+            </div>
+          </div>
+          <div class="wave" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="call-card-chat">
+            <p class="bubble bubble--guest">토요일 오후에 커트랑 염색 되나요?</p>
+            <p class="bubble bubble--ai"><span class="bubble-tag">AI</span>네, 토요일 3시 30분 가능합니다. 성함과 연락처 여쭤볼게요.</p>
+          </div>
+        </div>
+        <div class="float-card float-card--res">
+          <span class="float-ico">✅</span>
+          <div>
+            <b>예약 접수 완료</b>
+            <span>12/19(토) 15:30 · 커트+염색</span>
+          </div>
+        </div>
+        <div class="float-card float-card--msg">
+          <span class="float-ico">📩</span>
+          <div>
+            <b>사장님 알림</b>
+            <span>김서연 · 토 15:30 · 커트+염색</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap">
+      <p class="hero-footnote"><sup>1)</sup> Quo, 2026 — 부재중 전화 390만 건 분석. 처음 거는 손님의 65.6%가 다시 연락 없이 유실됐습니다.</p>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════ PROBLEM ══════════════════════════ -->
+  <section class="section section--white" id="problem">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow">왜 필요한가</p>
+        <h2 class="section-title">놓친 전화는 다시 오지 않습니다</h2>
+        <p class="section-lead">시술·정비·진료 중에는 손이 없습니다. 그 사이 손님은 다른 매장에 전화를 겁니다.</p>
+      </header>
+
+      <blockquote class="quote-card reveal">
+        <p class="quote-mark" aria-hidden="true">“</p>
+        <p class="quote-text">부재중 전화 390만 건을 분석했더니 —<br><strong>처음 거는 손님의 65.6%</strong>는 다시 연락이 오지 않았습니다.</p>
+        <footer>Quo, 2026 · 부재중 전화 390만 건 분석(2026년 7~9월)</footer>
+      </blockquote>
+
+      <div class="prob-grid">
+        <article class="prob-card reveal">
+          <span class="prob-num">01</span>
+          <h3>손이 없습니다</h3>
+          <p>드라이기와 약제통, 공구와 리프트를 든 손으로는 전화를 받을 수 없습니다. 하루 3~5시간, 전화를 못 받는 시간이 생깁니다.</p>
+        </article>
+        <article class="prob-card reveal">
+          <span class="prob-num">02</span>
+          <h3>손님은 기다리지 않습니다</h3>
+          <p>부재중 전화 10통 중 5~6통은 24시간 안에 어느 쪽도 다시 연락하지 않습니다. 신규 손님일수록 더 잘 사라집니다.</p>
+        </article>
+        <article class="prob-card reveal">
+          <span class="prob-num">03</span>
+          <h3>다시 걸어도 이미 늦습니다</h3>
+          <p>예약 문의는 같은 시간에 여러 곳에 걸립니다. 먼저 받아준 곳이 예약을 가져갑니다.</p>
+        </article>
+      </div>
+      <p class="source-note reveal">출처: Quo(2026) 부재중 전화 390만 건 분석 — 부재중이 된 통화의 56%는 24시간 안에 어느 쪽도 연락하지 않았고, 처음 거는 손님은 65.6%가 그대로 유실됐습니다.</p>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════ SERVICE ══════════════════════════ -->
+  <section class="section section--paper" id="service">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow">서비스</p>
+        <h2 class="section-title">번호는 그대로, 받는 건 AI가 합니다</h2>
+        <p class="section-lead">통신사 착신전환으로 못 받는 전화만 AI에게 넘깁니다. 전화기, 번호, 새로 배울 앱 — 바꿀 게 없습니다.</p>
+      </header>
+
+      <ol class="flow reveal" aria-label="서비스 흐름">
+        <li><span class="flow-ico">📞</span><b>손님 전화</b><small>기존 매장 번호로</small></li>
+        <li class="flow-arrow" aria-hidden="true">→</li>
+        <li><span class="flow-ico">🔀</span><b>착신전환</b><small>못 받는 전화만 AI로</small></li>
+        <li class="flow-arrow" aria-hidden="true">→</li>
+        <li><span class="flow-ico">🤖</span><b>AI 접수원</b><small>인사·고지 → 예약 접수</small></li>
+        <li class="flow-arrow" aria-hidden="true">→</li>
+        <li><span class="flow-ico">✉️</span><b>문자 · 알림</b><small>손님 확인 문자 + 사장님 알림</small></li>
+      </ol>
+
+      <div class="step-grid">
+        <article class="step-card reveal">
+          <span class="step-num">01</span>
+          <h3>착신전환</h3>
+          <p>기존 매장 번호는 그대로 두고, 못 받는 전화를 AI 번호(070)로 넘깁니다. 새 기기나 앱 설치는 없습니다.</p>
+        </article>
+        <article class="step-card reveal">
+          <span class="step-num">02</span>
+          <h3>AI 인사 · 고지</h3>
+          <p>“AI 접수원입니다. 통화 내용은 예약 확인을 위해 기록됩니다.”로 시작하고, 원하시면 언제든 사람에게 연결합니다.</p>
+        </article>
+        <article class="step-card reveal">
+          <span class="step-num">03</span>
+          <h3>예약 접수</h3>
+          <p>날짜·시간·메뉴·성함·연락처를 확인하고, 가능한 시간을 조회해 예약을 잡습니다. 못 알아들으면 세 번 묻고 사람에게 넘깁니다.</p>
+        </article>
+        <article class="step-card reveal">
+          <span class="step-num">04</span>
+          <h3>확인 문자 + 사장님 알림</h3>
+          <p>손님에겐 예약 확정 문자를, 사장님에겐 카카오톡·문자 한 줄 요약을 보내드립니다. 사장님이 하실 일은 하루 1~2번 알림 확인뿐입니다.</p>
+        </article>
+      </div>
+
+      <ul class="safety-strip reveal">
+        <li>통화 시작 시 AI · 기록 고지</li>
+        <li>인식 실패 3회 → 자동 사람 연결 · 콜백</li>
+        <li>카드번호 · 주민번호는 묻지 않음</li>
+        <li>통화 기록은 정해진 기간 후 파기</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════ CALCULATOR ══════════════════════════ -->
+  <section class="section section--dark" id="calculator">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow eyebrow--light">부재중 손실 계산기</p>
+        <h2 class="section-title">부재중 전화, 한 달에 얼마인지 계산해 보세요</h2>
+        <p class="section-lead">객단가와 하루 놓치는 전화 수를 움직여 보세요. 월 예상 매출 손실과 본전 예약 건수가 바로 바뀝니다.</p>
+      </header>
+
+      <div class="calc reveal">
+        <div class="calc-panel">
+          <div class="calc-field">
+            <div class="calc-field-head">
+              <label for="priceRange">객단가 <small>(예약 1건 평균 금액)</small></label>
+              <output class="calc-output" id="priceOut" for="priceRange">50,000원</output>
+            </div>
+            <input class="range" type="range" id="priceRange" min="10000" max="500000" step="5000" value="50000">
+            <div class="preset-row" role="group" aria-label="업종별 객단가 예시">
+              <button type="button" class="chip" data-price="60000">미용실 6만</button>
+              <button type="button" class="chip" data-price="50000">네일 5만</button>
+              <button type="button" class="chip" data-price="120000">치과 12만</button>
+              <button type="button" class="chip" data-price="250000">정비 25만</button>
+            </div>
+          </div>
+
+          <div class="calc-field">
+            <div class="calc-field-head">
+              <label for="callsRange">하루 놓치는 전화</label>
+              <output class="calc-output" id="callsOut" for="callsRange">3통</output>
+            </div>
+            <input class="range" type="range" id="callsRange" min="1" max="20" step="1" value="3">
+            <div class="range-scale" aria-hidden="true"><span>1통</span><span>10통</span><span>20통</span></div>
+          </div>
+
+          <div class="calc-field">
+            <div class="calc-field-head">
+              <label for="rateRange">예약으로 이어졌을 비율 <small>(보수적 가정)</small></label>
+              <output class="calc-output" id="rateOut" for="rateRange">30%</output>
+            </div>
+            <input class="range" type="range" id="rateRange" min="10" max="70" step="5" value="30">
+            <div class="range-scale" aria-hidden="true"><span>10%</span><span>40%</span><span>70%</span></div>
+          </div>
+
+          <div class="calc-field">
+            <span class="calc-label" id="planLabel">기준 요금제 <small>(본전 예약 계산에 사용)</small></span>
+            <div class="seg" role="group" aria-labelledby="planLabel">
+              <button type="button" class="seg-btn" data-plan="light">라이트 <b>3.9만</b></button>
+              <button type="button" class="seg-btn is-active" data-plan="standard" aria-pressed="true">스탠다드 <b>8.9만</b></button>
+              <button type="button" class="seg-btn" data-plan="pro">프로 <b>17.9만</b></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-result">
+          <p class="result-label">월 예상 매출 손실</p>
+          <p class="result-big"><span id="lossMonth">1,350,000</span><small>원</small></p>
+          <p class="result-sub">연간 <b id="lossYear">16,200,000원</b> · 한 달에 <b id="lossBookings">27건</b>의 예약이 그대로 사라지는 셈</p>
+
+          <div class="compare" aria-hidden="true">
+            <div class="compare-row">
+              <span>월 매출 손실</span>
+              <div class="bar"><i id="barLoss"></i></div>
+              <b id="lossShort">135만 원</b>
+            </div>
+            <div class="compare-row">
+              <span id="feeShortLabel">스탠다드 요금</span>
+              <div class="bar bar--fee"><i id="barFee"></i></div>
+              <b id="feeShort">8.9만 원</b>
+            </div>
+          </div>
+
+          <dl class="result-grid">
+            <div>
+              <dt>본전 예약 건수 <small>월 기준</small></dt>
+              <dd><b id="breakEven">1.8</b>건</dd>
+            </div>
+            <div>
+              <dt id="feeLabel">스탠다드 월 요금</dt>
+              <dd><b id="feeOut">89,000</b>원</dd>
+            </div>
+            <div>
+              <dt>손실 대비 요금</dt>
+              <dd><b id="ratioOut">15.2</b>배</dd>
+            </div>
+          </dl>
+
+          <p class="result-formula" id="formulaOut">하루 3통 × 30일 × 전환 30% × 50,000원</p>
+          <p class="result-note">객단가·전환율은 예시 가정입니다. 실제 손실은 매장과 업종에 따라 다릅니다.</p>
+          <a class="btn btn-primary btn-lg btn-block" href="#apply">이 손실, 14일 무료로 막아보기</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════ DEMO ══════════════════════════ -->
+  <section class="section section--mist" id="demo">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow">업종별 AI 응대 데모</p>
+        <h2 class="section-title">업종별 AI 응대를 직접 들어보세요</h2>
+        <p class="section-lead">탭을 고르고 <strong>대화 재생</strong>을 누르면 고객과 AI의 통화가 단계별로 진행되고, 확인 문자와 사장님 알림까지 이어집니다.</p>
+      </header>
+
+      <div class="demo-tabs reveal" role="tablist" aria-label="업종 선택">
+        <button class="demo-tab is-active" type="button" role="tab" id="tab-salon" aria-selected="true" aria-controls="demoPanel" data-scenario="0"><span aria-hidden="true">💇</span>미용실·네일</button>
+        <button class="demo-tab" type="button" role="tab" id="tab-auto" aria-selected="false" aria-controls="demoPanel" data-scenario="1" tabindex="-1"><span aria-hidden="true">🔧</span>자동차정비소</button>
+        <button class="demo-tab" type="button" role="tab" id="tab-dental" aria-selected="false" aria-controls="demoPanel" data-scenario="2" tabindex="-1"><span aria-hidden="true">🏥</span>치과·한의원</button>
+      </div>
+
+      <div class="demo-grid reveal" id="demoPanel" role="tabpanel" aria-labelledby="tab-salon">
+        <div class="demo-phone-col">
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="phone-notch" aria-hidden="true"></div>
+              <div class="phone-head">
+                <div class="phone-store">
+                  <span class="phone-avatar" id="demoAvatar" aria-hidden="true">살</span>
+                  <div>
+                    <strong id="demoStore">살롱 하루</strong>
+                    <span id="demoCallState"><i class="call-dot" aria-hidden="true"></i><span id="demoCallStateText">전화 대기 중</span></span>
+                  </div>
+                </div>
+                <span class="phone-timer" id="demoTimer" aria-label="통화 시간">00:00</span>
+              </div>
+
+              <div class="phase-box">
+                <div class="phase-segs" id="phaseSegs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                <p class="phase-caption"><span id="phaseCount">0 / 5 단계</span><span id="phaseCaption">재생을 누르면 통화가 시작됩니다</span></p>
+              </div>
+
+              <div class="transcript" id="transcript" aria-live="polite" aria-label="통화 내용">
+                <p class="transcript-empty" id="transcriptEmpty"><span aria-hidden="true">▶</span> ‘대화 재생’을 누르면<br>통화가 시작됩니다.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-controls">
+            <button class="btn btn-primary btn-md" id="demoPlay" type="button">▶ 대화 재생</button>
+            <button class="btn btn-ghost btn-md" id="demoNext" type="button">다음 대화 →</button>
+            <button class="btn btn-ghost btn-icon" id="demoReset" type="button" aria-label="처음부터 다시">↺</button>
+            <button class="btn btn-ghost btn-md" id="demoSound" type="button" aria-pressed="false" hidden>🔇 소리 켜기</button>
+          </div>
+          <p class="demo-hint">‘다음 대화’로 한 줄씩 넘길 수도 있어요. 소리를 켜면 통화를 음성으로 들려드립니다.</p>
+        </div>
+
+        <div class="demo-side-col">
+          <article class="inbox-card inbox-card--sms" id="smsCard" data-state="waiting">
+            <header class="inbox-head">
+              <span class="inbox-badge inbox-badge--sms" aria-hidden="true">문자</span>
+              <div>
+                <strong>확인 문자 (SMS)</strong>
+                <span id="smsTo">예약이 확정되면 자동 발송</span>
+              </div>
+            </header>
+            <div class="inbox-body" id="smsBody">대화가 끝나면 손님에게 발송되는 예약 확정 문자가 여기에 표시됩니다.</div>
+          </article>
+
+          <article class="inbox-card inbox-card--owner" id="ownerCard" data-state="waiting">
+            <header class="inbox-head">
+              <span class="inbox-badge inbox-badge--owner" aria-hidden="true">알림</span>
+              <div>
+                <strong>사장님 알림</strong>
+                <span>카카오톡 · 문자 한 줄 요약</span>
+              </div>
+            </header>
+            <div class="inbox-body" id="ownerBody">통화가 끝나면 사장님께 가는 요약 알림이 여기에 표시됩니다.</div>
+          </article>
+
+          <article class="setup-card">
+            <h3>이 매장의 AI 세팅 예시</h3>
+            <ul class="setup-chips" id="setupChips"></ul>
+            <p class="fine">시나리오와 매장 이름·연락처는 모두 가상의 예시입니다. 실제 도입 시 매장 정보와 메뉴·시간표로 세팅합니다.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════ PRICING ══════════════════════════ -->
+  <section class="section section--paper" id="pricing">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow">요금제</p>
+        <h2 class="section-title">커피 한 잔 값부터, 예약 1건이면 본전</h2>
+        <p class="section-lead">월 단위로 쓰고 언제든 해지할 수 있습니다. 셋업비는 얼리버드 기간 0원입니다.</p>
+      </header>
+
+      <div class="price-grid">
+        <article class="price-card reveal">
+          <h3>라이트</h3>
+          <p class="price"><strong>39,000</strong><span>원 / 월</span></p>
+          <p class="price-for">전화가 많지 않은 1인샵</p>
+          <ul class="price-list">
+            <li>AI 응대 월 <b>100분</b></li>
+            <li>확인 문자 월 <b>30건</b></li>
+            <li>초과 통화 <b>300원/분</b></li>
+            <li>통화 요약 · 사장님 알림</li>
+            <li>사람 연결 · 콜백 접수</li>
+          </ul>
+          <a class="btn btn-outline btn-block" href="#apply">라이트로 14일 무료 시작</a>
+        </article>
+
+        <article class="price-card price-card--featured reveal">
+          <span class="price-badge">추천 · 주력</span>
+          <h3>스탠다드</h3>
+          <p class="price"><strong>89,000</strong><span>원 / 월</span></p>
+          <p class="price-for">예약이 매출의 핵심인 매장</p>
+          <ul class="price-list">
+            <li>AI 응대 월 <b>300분</b></li>
+            <li>확인 문자 월 <b>100건</b></li>
+            <li>초과 통화 <b>250원/분</b></li>
+            <li>통화 요약 · 사장님 알림</li>
+            <li>사람 연결 · 콜백 접수</li>
+          </ul>
+          <a class="btn btn-primary btn-block" href="#apply">스탠다드로 14일 무료 시작</a>
+        </article>
+
+        <article class="price-card reveal">
+          <h3>프로</h3>
+          <p class="price"><strong>179,000</strong><span>원 / 월</span></p>
+          <p class="price-for">2~3인 매장 · 다지점 · 정비·인테리어</p>
+          <ul class="price-list">
+            <li>AI 응대 월 <b>800분</b></li>
+            <li>확인 문자 월 <b>250건</b></li>
+            <li>초과 통화 <b>200원/분</b></li>
+            <li>통화 요약 · 사장님 알림</li>
+            <li>사람 연결 · 콜백 접수</li>
+          </ul>
+          <a class="btn btn-outline btn-block" href="#apply">프로로 14일 무료 시작</a>
+        </article>
+      </div>
+
+      <p class="price-common reveal"><strong>모든 요금제 공통</strong> — AI·기록 고지, 예약 접수, 확인 문자, 사장님 알림, 통화 요약, 사람 연결 · 셋업비 0원(얼리버드 한정) · VAT 별도 · 3개월 선불 시 10% 할인</p>
+      <p class="price-anchor reveal">데스크 직원 한 분(2026년 최저임금 기준 월 약 216만 원)의 <strong>약 4%</strong>가 스탠다드 요금입니다.</p>
+
+      <div class="guarantee reveal">
+        <div class="guarantee-head">
+          <p class="guarantee-eyebrow">RISK REVERSAL</p>
+          <h3>14일 무료 체험 · 첫 달 예약 0건이면 <em>100% 환불</em></h3>
+          <p>쓸지 말지 결정하기 전에, 먼저 매장에서 써 보세요. 리스크는 저희가 집니다.</p>
+        </div>
+        <ul class="guarantee-list">
+          <li><b>14일 무료 체험</b><span>기간 중 비용이 없고, 자동으로 유료 전환되지 않습니다.</span></li>
+          <li><b>첫 달 예약 0건 → 100% 환불</b><span>유료 이용 첫 30일 동안 AI가 접수한 통화 기준으로 예약이 0건이면 그 달 이용료를 전액 환불합니다. 통화 기록으로 확인합니다.</span></li>
+          <li><b>3개월 선불 고객</b><span>3개월간 월 예약 3건 미만이면 해지하고 남은 금액을 돌려드립니다.</span></li>
+          <li><b>계약서에 명시</b><span>환불 조건과 절차는 구두 약속이 아니라 계약서에 적어 둡니다.</span></li>
+        </ul>
+      </div>
+
+      <div class="breakeven reveal">
+        <h3>업종별 본전 예약은 몇 건일까요?</h3>
+        <div class="table-scroll">
+          <table class="be-table">
+            <thead>
+              <tr><th scope="col">업종</th><th scope="col">예시 객단가</th><th scope="col">본전 예약 (스탠다드 89,000원)</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">1인 미용실</th><td>6만 원</td><td><b>1.5건</b> / 월</td></tr>
+              <tr><th scope="row">네일 · 피부관리</th><td>5만 원</td><td><b>1.8건</b> / 월</td></tr>
+              <tr><th scope="row">치과</th><td>12만 원</td><td><b>0.7건</b> / 월</td></tr>
+              <tr><th scope="row">자동차정비</th><td>25만 원</td><td><b>0.4건</b> / 월</td></tr>
+              <tr><th scope="row">설비 · 인테리어</th><td>500만 원</td><td><b>0.02건</b> / 월</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="source-note">객단가는 업종 통상 추정치이며 매장마다 다릅니다. 본전 예약 건수 = 월 요금 ÷ 객단가.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════ FAQ ══════════════════════════ -->
+  <section class="section section--white" id="faq">
+    <div class="wrap wrap--narrow">
+      <header class="section-head reveal">
+        <p class="eyebrow">자주 묻는 질문</p>
+        <h2 class="section-title">걸리시는 점, 먼저 말씀드립니다</h2>
+      </header>
+      <div class="faq-list reveal">
+        <details class="faq-item">
+          <summary>번호를 바꿔야 하나요? 기기도 바꿔야 하나요?</summary>
+          <p>아니요. 기존 매장 번호는 그대로 두고, 통신사 착신전환으로 못 받는 전화만 AI 번호(070)로 넘깁니다. 새 기기나 앱 설치는 없습니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>AI를 어려워하시는 어르신 손님은 어떡하나요?</summary>
+          <p>통화 시작 때 “원하시면 언제든 사람에게 연결해 드릴게요”라고 안내합니다. 손님이 사람을 찾거나, 같은 질문이 세 번 반복되거나, ‘사람·직원·상담원’이라고 말하면 사장님께 연결하거나 콜백을 접수합니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>통화가 녹음되나요?</summary>
+          <p>통화 시작 시 “AI 접수원이며 통화 내용은 예약 확인을 위해 기록됩니다”라고 먼저 안내합니다. 기록은 예약 확인과 응대 품질 목적으로만 쓰고, 정해진 기간(30~90일)이 지나면 파기합니다. 카드번호·주민번호는 묻지 않습니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>설치는 얼마나 걸리나요?</summary>
+          <p>매장에서 약 3시간입니다. 착신전환 신청, 업종 시나리오(질문 10개 안팎) 작성, 문자 문구, 사장님 알림 채널 연결까지 한 번에 끝냅니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>계약 기간이나 위약금이 있나요?</summary>
+          <p>월 단위로 쓰시고 언제든 해지하실 수 있습니다. 위약금은 없습니다. 14일 무료 기간에는 비용이 없고 자동으로 유료 전환되지 않습니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>어떤 업종에 잘 맞나요?</summary>
+          <p>예약·문의 전화가 매출로 이어지는 매장입니다. 1인 미용실·네일·피부관리실, 자동차정비소, 치과·한의원, 설비·인테리어를 우선 지원합니다.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════ APPLY ══════════════════════════ -->
+  <section class="section section--dark section--apply" id="apply">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow eyebrow--light">무료 파일럿 신청</p>
+        <h2 class="section-title">14일 무료 파일럿 신청</h2>
+        <p class="section-lead">아래 세 가지만 남겨 주시면 1영업일 안에 연락드려, 매장에 맞는 시나리오와 설치 일정을 안내드립니다. 신청만으로 결제되는 것은 없습니다.</p>
+      </header>
+
+      <div class="apply-grid">
+        <div class="apply-info reveal">
+          <ol class="apply-steps">
+            <li><span class="apply-num">1</span><div><b>신청 요약 만들기</b><p>신청 양식에 상호·연락처·희망 업종을 적고 버튼을 누릅니다.</p></div></li>
+            <li><span class="apply-num">2</span><div><b>복사해서 보내기</b><p><strong>요약 복사</strong>를 누르고, 문자·카카오톡으로 보내주세요.</p></div></li>
+            <li><span class="apply-num">3</span><div><b>연락 · 세팅</b><p>1영업일 안에 연락드려 시나리오를 맞추고, 약 3시간 세팅으로 첫 통화를 시작합니다.</p></div></li>
+          </ol>
+
+          <div class="contact-card">
+            <h3>보내실 곳</h3>
+            <ul class="contact-list" id="contactList">
+              <li data-contact-row="phone" hidden><span class="contact-k">전화</span><a data-contact-link="phone"></a></li>
+              <li data-contact-row="sms" hidden><span class="contact-k">문자</span><a data-contact-link="sms"></a></li>
+              <li data-contact-row="email" hidden><span class="contact-k">이메일</span><a data-contact-link="email"></a></li>
+              <li data-contact-row="kakao" hidden><span class="contact-k">카카오톡</span><span data-contact-text="kakao"></span></li>
+              <li data-contact-row="demo" hidden><span class="contact-k">데모 체험 번호</span><a data-contact-link="demo"></a></li>
+            </ul>
+            <p class="contact-empty" id="contactEmpty">온라인 문의처는 준비 중입니다. 신청 요약을 복사해 두시면 연락처가 열리는 대로 바로 보내실 수 있습니다.</p>
+          </div>
+        </div>
+
+        <div class="apply-card reveal">
+          <form id="applyForm" novalidate>
+            <div class="form-row">
+              <label for="shopName">상호 <span class="req">필수</span></label>
+              <input id="shopName" name="shopName" type="text" autocomplete="organization" placeholder="예: ○○미용실" required aria-describedby="err-shopName">
+              <p class="field-error" id="err-shopName" hidden></p>
+            </div>
+            <div class="form-row">
+              <label for="phone">연락처 <span class="req">필수</span></label>
+              <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" required aria-describedby="err-phone">
+              <p class="field-error" id="err-phone" hidden></p>
+            </div>
+            <div class="form-row">
+              <label for="industry">희망 업종 <span class="req">필수</span></label>
+              <select id="industry" name="industry" required aria-describedby="err-industry">
+                <option value="">선택해 주세요</option>
+                <option value="미용실·네일">미용실·네일</option>
+                <option value="자동차정비소">자동차정비소</option>
+                <option value="치과·한의원">치과·한의원</option>
+                <option value="설비·인테리어">설비·인테리어</option>
+                <option value="기타">기타</option>
+              </select>
+              <p class="field-error" id="err-industry" hidden></p>
+            </div>
+            <div class="form-row">
+              <label for="manager">담당자 성함 <span class="opt">선택</span></label>
+              <input id="manager" name="manager" type="text" autocomplete="name" placeholder="예: 김원장">
+            </div>
+            <div class="form-row">
+              <label for="memo">문의 · 요청사항 <span class="opt">선택</span></label>
+              <textarea id="memo" name="memo" rows="3" placeholder="예: 하루에 전화가 15통 정도 오고, 토요일 오후에 특히 놓쳐요."></textarea>
+            </div>
+            <button class="btn btn-primary btn-lg btn-block" type="submit">신청 요약 만들기</button>
+            <p class="form-privacy">입력한 내용은 서버로 보내지 않고, 이 브라우저 안에서만 요약이 만들어집니다.</p>
+          </form>
+
+          <div class="summary" id="summaryBox" hidden>
+            <div class="summary-head">
+              <strong>신청 요약</strong>
+              <span class="summary-badge">복사해서 보내주세요</span>
+            </div>
+            <pre class="summary-text" id="summaryText" tabindex="0" aria-label="신청 요약 내용"></pre>
+            <div class="summary-actions">
+              <button class="btn btn-primary btn-md" id="copyBtn" type="button">📋 요약 복사</button>
+              <a class="btn btn-outline btn-md" id="smsSendLink" hidden>문자로 보내기</a>
+              <button class="btn btn-outline btn-md" id="editBtn" type="button">수정하기</button>
+            </div>
+            <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ══════════════════════════ FOOTER ══════════════════════════ -->
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand brand--light" href="#top" aria-label="맨 위로">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+        </span>
+        <span class="brand-name">AI 리셉션<small>가칭</small></span>
+      </a>
+      <p>시술·정비·진료 중 놓친 전화를, 예약으로.</p>
+    </div>
+    <nav class="footer-nav" aria-label="바닥글 메뉴">
+      <a href="#calculator">손실 계산기</a>
+      <a href="#demo">업종별 데모</a>
+      <a href="#pricing">요금제</a>
+      <a href="#faq">FAQ</a>
+      <a href="#apply">무료 파일럿 신청</a>
+    </nav>
+  </div>
+  <div class="wrap footer-note">
+    <p>본 사이트는 서비스 소개용 데모 페이지입니다. 요금은 VAT 별도이며, 표시된 수치와 시나리오는 예시입니다. 등장하는 매장·고객 이름과 연락처는 모두 가상입니다. 부재중 전화 통계: Quo(2026), 부재중 전화 390만 건 분석.</p>
+    <p>© 2026 AI 리셉션 (가칭)</p>
+  </div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>
