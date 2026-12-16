@@ -1,13 +1,13 @@
 /* ═══════════════════════════════════════════════════════════════
-   미용실 AI 접수원 (가칭) — app.js
-   · 헤더 / 모바일 메뉴 / 등장 애니메이션
-   · 부재중 손실 계산기 (미용실 기본값, 실시간)
+   미용실 AI 접수원 (가칭) — app.js (압축 랜딩페이지)
+   · 헤더 스크롤 상태
+   · 간단 부재중 손실 계산기 (객단가·하루 놓치는 전화 2개 슬라이더, 전환 30% 고정)
    · 매장 이름 맞춤형 미용실 AI 통화 데모
        - 매장 이름 입력 · 김포 샘플 매장 · ?shop=매장이름 자동 인식
        - 시나리오 4종 (신규 예약 / 당일 변경 / 가격·시간·주차 / 원장님 직접 통화)
        - 통화 타이머 · 파형 · 손님 확인 문자 · 원장님 카톡 알림 미리보기
        - Web Speech API(ko-KR) 음성 재생 (미지원 브라우저는 텍스트로 진행)
-   · 무료 파일럿 신청 요약 · 복사
+   · 무료 파일럿 신청 요약 · 복사 (매장 이름·연락처)
    외부 라이브러리 없음. 서버로 아무것도 보내지 않습니다.
    ═══════════════════════════════════════════════════════════════ */
 (function () {
@@ -76,50 +76,30 @@
     revealEls.forEach(function (el) { el.classList.add('is-visible'); });
   }
 
-  /* ═════════════════════════ 3. 부재중 손실 계산기 ═════════════════════════ */
+  /* ═════════════════════════ 3. 간단 부재중 손실 계산기 ═════════════════════════ */
   var PLANS = {
     light: { name: '라이트', fee: 39000 },
     standard: { name: '스탠다드', fee: 89000 },
     pro: { name: '프로', fee: 179000 }
   };
+  var CALC_RATE = 30;           /* 예약 전환 30% 가정(고정) */
+  var CALC_PLAN = PLANS.standard; /* 본전 계산 기준 요금 */
 
-  var calc = { price: 60000, calls: 3, rate: 30, plan: 'standard' };
+  var calc = { price: 60000, calls: 3 };
 
   var calcDom = {
     priceRange: $('#priceRange'),
     callsRange: $('#callsRange'),
-    rateRange: $('#rateRange'),
     priceOut: $('#priceOut'),
     callsOut: $('#callsOut'),
-    rateOut: $('#rateOut'),
     lossMonth: $('#lossMonth'),
     lossYear: $('#lossYear'),
     lossBookings: $('#lossBookings'),
-    lossShort: $('#lossShort'),
-    barLoss: $('#barLoss'),
-    barFee: $('#barFee'),
     breakEven: $('#breakEven'),
-    feeOut: $('#feeOut'),
-    feeLabel: $('#feeLabel'),
-    feeShort: $('#feeShort'),
-    feeShortLabel: $('#feeShortLabel'),
     ratioOut: $('#ratioOut'),
     formulaOut: $('#formulaOut')
   };
   var presetChips = $$('.chip[data-price]');
-  var planBtns = $$('.seg-btn[data-plan]');
-
-  function manwon(n) {
-    if (n >= 100000000) {
-      return (n / 100000000).toFixed(1).replace(/\.0$/, '') + '억 원';
-    }
-    if (n >= 10000) {
-      var v = n / 10000;
-      var text = v >= 100 ? Math.round(v).toLocaleString('ko-KR') : v.toFixed(1).replace(/\.0$/, '');
-      return text + '만 원';
-    }
-    return fmt(n) + '원';
-  }
 
   function paintRange(input) {
     if (!input) return;
@@ -133,48 +113,25 @@
 
     var price = calc.price;
     var calls = calc.calls;
-    var rate = calc.rate;
-    var plan = PLANS[calc.plan];
-
-    var monthlyBookings = calls * 30 * (rate / 100);
+    var monthlyBookings = calls * 30 * (CALC_RATE / 100);
     var lossMonth = price * monthlyBookings;
     var lossYear = lossMonth * 12;
-    var fee = plan.fee;
+    var fee = CALC_PLAN.fee;
     var breakEven = fee / price;
     var ratio = lossMonth / fee;
 
-    var beText = breakEven < 0.1 ? breakEven.toFixed(2) : breakEven.toFixed(1);
-    var ratioText = ratio >= 100 ? fmt(ratio) : ratio.toFixed(1);
-
     calcDom.priceOut.textContent = fmt(price) + '원';
     calcDom.callsOut.textContent = calls + '통';
-    calcDom.rateOut.textContent = rate + '%';
-
     calcDom.lossMonth.textContent = fmt(lossMonth);
     calcDom.lossYear.textContent = fmt(lossYear) + '원';
     calcDom.lossBookings.textContent = fmt(monthlyBookings) + '건';
-    calcDom.lossShort.textContent = manwon(lossMonth);
-
-    calcDom.feeOut.textContent = fmt(fee);
-    calcDom.feeLabel.textContent = plan.name + ' 월 요금';
-    calcDom.feeShort.textContent = manwon(fee);
-    calcDom.feeShortLabel.textContent = plan.name + ' 요금';
-    calcDom.breakEven.textContent = beText;
-    calcDom.ratioOut.textContent = ratioText;
+    calcDom.breakEven.textContent = breakEven < 0.1 ? breakEven.toFixed(2) : breakEven.toFixed(1);
+    calcDom.ratioOut.textContent = ratio >= 100 ? fmt(ratio) : ratio.toFixed(1);
     calcDom.formulaOut.textContent =
-      '하루 ' + calls + '통 × 30일 × 전환 ' + rate + '% × ' + fmt(price) + '원';
-
-    var maxVal = Math.max(lossMonth, fee, 1);
-    calcDom.barLoss.style.width = clamp((lossMonth / maxVal) * 100, 2, 100).toFixed(1) + '%';
-    calcDom.barFee.style.width = clamp((fee / maxVal) * 100, 2, 100).toFixed(1) + '%';
+      '하루 ' + calls + '통 × 30일 × 전환 ' + CALC_RATE + '% × ' + fmt(price) + '원';
 
     presetChips.forEach(function (chip) {
       chip.classList.toggle('is-active', Number(chip.dataset.price) === price);
-    });
-    planBtns.forEach(function (btn) {
-      var active = btn.dataset.plan === calc.plan;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', String(active));
     });
   }
 
@@ -191,11 +148,6 @@
       paintRange(calcDom.callsRange);
       updateCalc();
     });
-    calcDom.rateRange.addEventListener('input', function () {
-      calc.rate = Number(calcDom.rateRange.value);
-      paintRange(calcDom.rateRange);
-      updateCalc();
-    });
 
     presetChips.forEach(function (chip) {
       chip.addEventListener('click', function () {
@@ -208,14 +160,7 @@
       });
     });
 
-    planBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        calc.plan = btn.dataset.plan;
-        updateCalc();
-      });
-    });
-
-    [calcDom.priceRange, calcDom.callsRange, calcDom.rateRange].forEach(paintRange);
+    [calcDom.priceRange, calcDom.callsRange].forEach(paintRange);
     updateCalc();
   }
 
@@ -962,12 +907,12 @@
     if (CONTACT.phone) {
       show('phone', function (row) {
         var a = row.querySelector('[data-contact-link="phone"]');
-        a.textContent = CONTACT.phone;
+        a.textContent = '📞 ' + CONTACT.phone + ' 전화 상담';
         a.href = 'tel:' + telDigits(CONTACT.phone);
       });
       show('sms', function (row) {
         var a = row.querySelector('[data-contact-link="sms"]');
-        a.textContent = CONTACT.phone + '로 문자 보내기';
+        a.textContent = '💬 ' + CONTACT.phone + ' 문자 보내기';
         a.href = 'sms:' + telDigits(CONTACT.phone);
       });
     }
@@ -1006,15 +951,11 @@
 
     var fields = {
       shopName: $('#shopName'),
-      phone: $('#phone'),
-      shopType: $('#shopType'),
-      manager: $('#manager'),
-      memo: $('#memo')
+      phone: $('#phone')
     };
     var errorEls = {
       shopName: $('#err-shopName'),
-      phone: $('#err-phone'),
-      shopType: $('#err-shopType')
+      phone: $('#err-phone')
     };
     var lastSummary = '';
 
@@ -1050,11 +991,6 @@
         firstBad = firstBad || fields.phone;
       } else setError('phone', '');
 
-      if (!fields.shopType.value) {
-        setError('shopType', '매장 형태를 선택해 주세요.');
-        firstBad = firstBad || fields.shopType;
-      } else setError('shopType', '');
-
       return firstBad;
     }
 
@@ -1062,16 +998,12 @@
       var lines = ['[미용실 AI 접수원 14일 무료 파일럿 신청]'];
       lines.push('· 매장: ' + fields.shopName.value.trim());
       lines.push('· 연락처: ' + fields.phone.value.trim());
-      lines.push('· 매장 형태: ' + fields.shopType.value);
-      if (fields.manager.value.trim()) lines.push('· 원장님: ' + fields.manager.value.trim());
-      if (fields.memo.value.trim()) lines.push('· 요청사항: ' + fields.memo.value.trim().replace(/\s*\n\s*/g, ' '));
       return lines.join('\n');
     }
 
     ['shopName', 'phone'].forEach(function (name) {
       fields[name].addEventListener('input', function () { setError(name, ''); });
     });
-    fields.shopType.addEventListener('change', function () { setError('shopType', ''); });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
