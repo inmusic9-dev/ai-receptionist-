@@ -340,7 +340,7 @@
           body: '[' + n + '] 김서연님, 예약이 변경되었습니다.\n▸ 기존: 12월 17일(목) 오후 3:00 · 커트\n▸ 변경: 12월 17일(목) 오후 5:00 · 커트\n▸ 늦으실 경우 이 번호로 연락 주세요.'
         },
         owner: {
-          body: '[' + n + '] 예약 변경\n· 김서연 / 010-0000-****\n· 12/17(목) 15:00 → 17:00 · 커트\n· 손님 요청으로 변경 · 변경 문자 발송 완료\n· 통화 ' + stamp + ' · AI 접수'
+          body: '[' + n + '] 예약 변경\n· 김서연 / 010-0000-5678\n· 12/17(목) 15:00 → 17:00 · 커트\n· 손님 요청으로 변경 · 변경 문자 발송 완료\n· 통화 ' + stamp + ' · AI 접수'
         }
       };
     }
@@ -504,7 +504,7 @@
         window.speechSynthesis.cancel();
         var u = new window.SpeechSynthesisUtterance(text);
         u.lang = 'ko-KR';
-        u.rate = 1.03;
+        u.rate = 1.12;
         u.pitch = who === 'ai' ? 1.02 : 1.12;
         u.volume = 1;
         if (!koVoice) koVoice = pickVoice();
@@ -631,7 +631,7 @@
     demoDom.setup.textContent = '';
     var chips = [];
     if (shop.region) chips.push(shop.region);
-    chips.push('영업 ' + shop.hoursShort + ' · ' + shop.closedShort);
+    chips.push(shop.hours ? ('영업 ' + shop.hoursShort + ' · ' + shop.closedShort) : '영업시간·휴무: 원장님 확인');
     if (shop.policy) chips.push(shop.policy);
     chips.push('메뉴·가격: 원장님 확인 후 안내');
     chips.push('예약 접수 → 문자·카톡 알림');

@@ -342,9 +342,9 @@ body.nav-open .nav-toggle span:nth-child(3) { transform: translateY(-6px) rotate
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(58% 70% at 88% 6%, rgba(255, 122, 61, .2), transparent 62%),
-    radial-gradient(50% 60% at 0% 100%, rgba(18, 162, 122, .12), transparent 62%),
-    linear-gradient(180deg, #f8f4ec 0%, #f2ede2 100%);
+    radial-gradient(56% 60% at 88% 2%, rgba(255, 122, 61, .18), transparent 62%),
+    radial-gradient(44% 46% at 0% 74%, rgba(18, 162, 122, .1), transparent 64%),
+    linear-gradient(180deg, #f8f4ec 0%, #f3eee4 100%);
 }
 .hero-bg::after {
   content: "";
@@ -1978,7 +1978,9 @@ html.js .price-card--featured.reveal.is-visible { transform: translateY(-10px); 
   color: var(--ink-mute);
   font-size: .82rem;
 }
-.inbox-card--owner[data-state="ready"] .inbox-bubble { }
+.inbox-card--owner[data-state="ready"] .kakao-bubble {
+  box-shadow: 0 2px 10px rgba(180, 150, 0, .18);
+}
 
 /* ── 세팅 3문항 ── */
 .setup10 {
