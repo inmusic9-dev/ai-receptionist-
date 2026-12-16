@@ -1,8 +1,12 @@
 /* ═══════════════════════════════════════════════════════════════
-   AI 리셉션 (가칭) — app.js
+   미용실 AI 접수원 (가칭) — app.js
    · 헤더 / 모바일 메뉴 / 등장 애니메이션
-   · 부재중 손실 계산기 (실시간)
-   · 업종별 AI 응대 데모 시뮬레이터 (단계별 재생 + 문자 + 사장님 알림)
+   · 부재중 손실 계산기 (미용실 기본값, 실시간)
+   · 매장 이름 맞춤형 미용실 AI 통화 데모
+       - 매장 이름 입력 · 김포 샘플 매장 · ?shop=매장이름 자동 인식
+       - 시나리오 4종 (신규 예약 / 당일 변경 / 가격·시간·주차 / 원장님 직접 통화)
+       - 통화 타이머 · 파형 · 손님 확인 문자 · 원장님 카톡 알림 미리보기
+       - Web Speech API(ko-KR) 음성 재생 (미지원 브라우저는 텍스트로 진행)
    · 무료 파일럿 신청 요약 · 복사
    외부 라이브러리 없음. 서버로 아무것도 보내지 않습니다.
    ═══════════════════════════════════════════════════════════════ */
@@ -20,6 +24,9 @@
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   };
   var smoothPref = function () { return reduceMotion() ? 'auto' : 'smooth'; };
+  var clean = function (s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  };
 
   /* ═════════════════════════ 1. 헤더 · 모바일 메뉴 ═════════════════════════ */
   var header = $('#siteHeader');
@@ -76,7 +83,7 @@
     pro: { name: '프로', fee: 179000 }
   };
 
-  var calc = { price: 50000, calls: 3, rate: 30, plan: 'standard' };
+  var calc = { price: 60000, calls: 3, rate: 30, plan: 'standard' };
 
   var calcDom = {
     priceRange: $('#priceRange'),
@@ -212,101 +219,182 @@
     updateCalc();
   }
 
-  /* ═════════════════════════ 4. 업종별 데모 시뮬레이터 ═════════════════════════ */
-  var PHASES = ['AI 인사', '의도 파악', '날짜·시간·메뉴 확인', '예약 확정', '문자·사장님 알림'];
+  /* ═════════════════════════ 4. 매장 정보 ═════════════════════════ */
+  var DEFAULT_SHOP = {
+    name: '살롱 하루',
+    region: '예시 매장',
+    hours: '오전 10시부터 오후 8시까지',
+    hoursShort: '10:00–20:00',
+    closed: '일요일',
+    closedShort: '일요일 휴무',
+    policy: '1인 미용실 · 예약제',
+    sample: false
+  };
 
-  var SCENARIOS = [
-    {
-      id: 'salon',
-      store: '살롱 하루',
-      initial: '살',
-      setup: [
-        '커트 2.5만 · 전체염색 9만 · 함께 11만',
-        '소요 2시간 30분',
-        '토요일 14:00 마감 · 15:30 / 16:00 가능',
-        '예약금 없음 · 주차 30분 무료'
-      ],
-      messages: [
-        { who: 'ai', phase: 0, text: '안녕하세요, 살롱 하루입니다. AI 접수원이 받고 있습니다. 통화 내용은 예약 확인을 위해서만 기록돼요. 어떤 도움이 필요하세요?' },
-        { who: 'guest', phase: 1, text: '네, 토요일 오후에 커트랑 염색 되나요?' },
-        { who: 'ai', phase: 1, text: '네, 토요일 오후에 가능한 시간 확인해 드릴게요. 커트와 염색을 같이 하시는 거죠?' },
-        { who: 'guest', phase: 1, text: '네, 같이요. 가격은 얼마예요?' },
-        { who: 'ai', phase: 2, text: '커트는 2만 5천 원, 전체 염색은 9만 원이고요. 같이 하시면 11만 원이에요. 기장이 길면 추가될 수 있어요. 토요일은 오후 2시가 마감됐고, 3시 30분이나 4시에 가능합니다. 어느 쪽이 편하세요?' },
-        { who: 'guest', phase: 2, text: '3시 30분이요.' },
-        { who: 'ai', phase: 2, text: '네, 12월 19일 토요일 오후 3시 30분, 커트하고 전체 염색으로 잡아드릴게요. 성함과 연락처 여쭤볼게요.' },
-        { who: 'guest', phase: 2, text: '김서연이고, 010-0000-5678이요.' },
-        { who: 'ai', phase: 3, text: '김서연님, 010-0000-5678 맞으시죠? 12월 19일 토요일 오후 3시 30분, 커트하고 전체 염색으로 예약 접수했어요. 두 시술 합쳐서 두 시간 반 정도 걸리고요, 예약금은 없습니다. 지금 확인 문자 보내드렸으니 확인해 주세요. 감사합니다.' }
-      ],
-      sms: {
-        to: '010-0000-5678 · 발송 완료',
-        body: '[살롱 하루] 김서연님, 예약이 접수되었습니다.\n▸ 일시: 12월 19일(토) 오후 3:30\n▸ 시술: 커트 + 전체 염색 (약 2시간 30분)\n▸ 금액: 110,000원~ (기장에 따라 변동)\n▸ 주소: 서울 ○○구 ○○로 12, 1층\n▸ 예약금 없음 · 10분 이상 늦으시면 매장으로 연락 주세요.'
-      },
-      owner: {
-        body: '[AI 접수] 새 예약 1건\n· 김서연 / 010-0000-5678 (첫 방문)\n· 12/19(토) 15:30 · 커트+전체 염색 (약 2시간 30분)\n· 가격 문의 → 커트+전체염색 11만 원 안내\n· 매장 확인 후 확정해 주세요'
-      }
-    },
-    {
-      id: 'auto',
-      store: '한길 자동차정비',
-      initial: '한',
-      setup: [
-        '기본 점검 30분 · 수리 시 점검비 무료',
-        '수리비는 견적 먼저 안내',
-        '평일 09:00~18:00 · 토 09:00~13:00',
-        '내일 10:00 / 모레 14:00 가능'
-      ],
-      messages: [
-        { who: 'ai', phase: 0, text: '안녕하세요, 한길 자동차정비입니다. AI 접수원이 받고 있습니다. 통화 내용은 예약 확인을 위해서만 기록돼요. 차량에 어떤 문제가 있으세요?' },
-        { who: 'guest', phase: 1, text: '출발할 때 앞쪽에서 끽끽 소리가 나요. 브레이크 쪽인가 싶어서요.' },
-        { who: 'ai', phase: 1, text: '브레이크 쪽 소리라면 안전운행에 주의하셔야 해요. 차종과 연식 알려주시겠어요?' },
-        { who: 'guest', phase: 1, text: '아반떼 2019년식이요.' },
-        { who: 'ai', phase: 1, text: '아반떼 2019년식이시군요. 수리비가 궁금하실 텐데요, 정확한 비용은 차량을 봐야 알 수 있어요. 기본 점검은 30분 정도 걸리고, 수리하시면 점검비는 받지 않아요. 수리비는 견적 먼저 드리고 진행 여부를 정하시면 됩니다.' },
-        { who: 'guest', phase: 2, text: '그럼 언제 가면 돼요?' },
-        { who: 'ai', phase: 2, text: '내일 오전 10시나 모레 오후 2시에 입고 가능해요. 어느 쪽이 편하세요?' },
-        { who: 'guest', phase: 2, text: '내일 10시요.' },
-        { who: 'ai', phase: 2, text: '네, 내일 12월 17일 목요일 오전 10시에 점검 예약 잡아드릴게요. 성함과 연락처 부탁드립니다.' },
-        { who: 'guest', phase: 2, text: '박정호, 010-0000-4821이요.' },
-        { who: 'ai', phase: 3, text: '박정호님, 010-0000-4821 맞으시죠? 내일 12월 17일 오전 10시, 아반떼 2019년식 점검 예약 접수했어요. 차 키를 맡기고 가시면 되고요. 확인 문자 지금 보내드렸습니다. 감사합니다.' }
-      ],
-      sms: {
-        to: '010-0000-4821 · 발송 완료',
-        body: '[한길 자동차정비] 박정호님, 점검 예약이 접수되었습니다.\n▸ 일시: 12월 17일(목) 오전 10:00\n▸ 차량: 아반떼 2019년식\n▸ 증상: 출발 시 앞쪽에서 ‘끽끽’ 소리\n▸ 점검: 약 30분 · 수리 시 견적 먼저 안내 · 수리 시 점검비 무료\n▸ 주소: ○○시 ○○구 ○○로 45'
-      },
-      owner: {
-        body: '[AI 접수] 새 예약 1건\n· 박정호 / 010-0000-4821\n· 12/17(목) 10:00 · 아반떼 2019년식\n· 증상: 출발 시 앞쪽 ‘끽끽’ 소리 (브레이크 의심)\n· 요청: 견적 먼저 안내 후 진행'
-      }
-    },
-    {
-      id: 'dental',
-      store: '바른미소 치과',
-      initial: '바',
-      setup: [
-        '초진 예약 · 예약금 없음',
-        '진단·치료는 원장님 진료 후 안내',
-        '오늘 마감 · 내일 10:30 / 16:00 가능',
-        '주차 2대 · 3층'
-      ],
-      messages: [
-        { who: 'ai', phase: 0, text: '안녕하세요, 바른미소 치과입니다. AI 접수원이 받고 있습니다. 통화 내용은 예약 확인을 위해서만 기록돼요. 어떤 점이 불편하세요?' },
-        { who: 'guest', phase: 1, text: '사랑니가 아파서요. 처음 가는 건데 내일 진료 볼 수 있을까요?' },
-        { who: 'ai', phase: 1, text: '네, 처음 내원이시면 초진으로 안내드릴게요. 지금 많이 아프신 건가요?' },
-        { who: 'guest', phase: 1, text: '괜찮을 때도 있는데 가끔 욱신거려요.' },
-        { who: 'ai', phase: 1, text: '많이 아프시면 오늘 바로 보셔야 하는데, 오늘은 예약이 마감됐어요. 내일 오전 10시 30분이나 오후 4시에 초진 예약이 가능해요. 어느 쪽이 편하세요?' },
-        { who: 'guest', phase: 2, text: '내일 오전 10시 30분이요.' },
-        { who: 'ai', phase: 2, text: '네, 진단과 치료는 원장님이 진료 후에 안내드리고요, 예약금은 없습니다. 성함과 연락처 부탁드립니다.' },
-        { who: 'guest', phase: 2, text: '이수민, 010-0000-2233이요.' },
-        { who: 'ai', phase: 3, text: '이수민님, 010-0000-2233 맞으시죠? 내일 12월 17일 오전 10시 30분, 초진 예약 접수했어요. 신분증 챙겨오시면 되고, 주차는 건물 뒤에 두 대까지 가능해요. 확인 문자 보내드렸습니다. 감사합니다.' }
-      ],
-      sms: {
-        to: '010-0000-2233 · 발송 완료',
-        body: '[바른미소 치과] 이수민님, 초진 예약이 접수되었습니다.\n▸ 일시: 12월 17일(목) 오전 10:30\n▸ 진료: 초진 (사랑니 통증)\n▸ 준비물: 신분증\n▸ 주차: 건물 뒤 2대까지 가능\n▸ 주소: ○○시 ○○구 ○○로 88, 3층'
-      },
-      owner: {
-        body: '[AI 접수] 새 환자 1건\n· 이수민 / 010-0000-2233 (초진)\n· 12/17(목) 10:30\n· 증상: 사랑니가 가끔 욱신거림\n· 참고: 오늘 마감 · 내일 10:30 배정'
-      }
-    }
+  /* 김포 미용실 샘플 — 영업시간·휴무는 Google Maps 공개 등록정보(2026-12-16 조회) 기준.
+     가격·소요시간은 공개 자료에 없어 비워 두고, 데모에서도 '확인 후 안내'로 처리합니다. */
+  var SAMPLE_SHOPS = [
+    { name: '헤어초연하다', region: '김포 장기동', hours: '오전 10시부터 오후 7시까지', hoursShort: '10:00–19:00', closed: '일요일', closedShort: '일요일 휴무', policy: '100% 예약제 · 원장님 직접 상담·시술', sample: true },
+    { name: '살롱드블러썸', region: '김포 운양동', hours: '오전 10시 30분부터 오후 8시 30분까지', hoursShort: '10:30–20:30', closed: '화요일', closedShort: '화요일 휴무', policy: '1인 살롱', sample: true },
+    { name: '모모랑헤어', region: '김포 구래동', hours: '오전 10시부터 오후 8시까지', hoursShort: '10:00–20:00', closed: '화요일', closedShort: '화요일 휴무', policy: '1인 살롱', sample: true },
+    { name: '제이디헤어살롱', region: '김포 구래동', hours: '오전 10시부터 오후 7시까지', hoursShort: '10:00–19:00', closed: '월요일', closedShort: '월요일 휴무', policy: '1인 살롱', sample: true },
+    { name: '오데트헤어', region: '김포 구래동', hours: '오전 10시부터 오후 8시까지', hoursShort: '10:00–20:00', closed: '화요일', closedShort: '화요일 휴무', policy: '1인 살롱', sample: true },
+    { name: '구자경헤어', region: '김포 사우동', hours: null, hoursShort: '확인 필요', closed: null, closedShort: '확인 필요', policy: '원장 이름을 건 개인 살롱', sample: true },
+    { name: '안녕헤어', region: '김포 사우동', hours: '오전 10시부터 오후 8시까지', hoursShort: '10:00–20:00', closed: null, closedShort: '매일 영업(지도 표기)', policy: '1인 살롱', sample: true }
   ];
 
+  var shop = DEFAULT_SHOP;
+
+  function findSample(name) {
+    var key = clean(name).replace(/\s/g, '');
+    if (!key) return null;
+    for (var i = 0; i < SAMPLE_SHOPS.length; i++) {
+      if (SAMPLE_SHOPS[i].name.replace(/\s/g, '') === key) return SAMPLE_SHOPS[i];
+    }
+    return null;
+  }
+
+  function makeShop(name) {
+    var sample = findSample(name);
+    if (sample) return sample;
+    return {
+      name: clean(name),
+      region: '',
+      hours: null,
+      hoursShort: '원장님 확인',
+      closed: null,
+      closedShort: '원장님 확인',
+      policy: '',
+      sample: false
+    };
+  }
+
+  function nowStamp() {
+    var d = new Date();
+    var days = ['일', '월', '화', '수', '목', '금', '토'];
+    var m = d.getMonth() + 1, day = d.getDate();
+    var h = d.getHours(), mi = d.getMinutes();
+    var ampm = h < 12 ? '오전' : '오후';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return m + '/' + day + '(' + days[d.getDay()] + ') ' + ampm + ' ' + h12 + ':' + (mi < 10 ? '0' + mi : mi);
+  }
+
+  /* ═════════════════════════ 5. 미용실 시나리오 4종 ═════════════════════════ */
+  function hoursSentence(s) {
+    if (!s.hours) {
+      return '영업시간과 휴무일은 제가 확인된 안내가 없어서, 원장님께 확인해서 문자로 알려드릴게요.';
+    }
+    if (!s.closed) {
+      return '영업시간은 ' + s.hours + '이에요.';
+    }
+    return '영업시간은 ' + s.hours + '이고, ' + s.closed + '은 휴무예요.';
+  }
+
+  function buildScenario(index, s) {
+    var n = s.name;
+    var stamp = nowStamp();
+
+    /* ① 신규 예약 — 커트·펌·염색 */
+    if (index === 0) {
+      return {
+        phases: ['AI 인사', '시술 확인', '날짜·시간 확인', '예약 확정', '문자·원장님 알림'],
+        messages: [
+          { who: 'ai', phase: 0, text: '안녕하세요, ' + n + '입니다. AI 접수원이 받고 있습니다. 통화 내용은 예약 확인을 위해서만 기록돼요. 원하시면 언제든 원장님께 연결해 드릴게요. 어떤 도움이 필요하세요?' },
+          { who: 'guest', phase: 1, text: '토요일 오후에 펌 되나요? 처음 가는 거예요.' },
+          { who: 'ai', phase: 1, text: '네, 토요일 오후로 도와드릴게요. 처음 오시는 거면 머리 길이와 원하시는 스타일만 알려주세요. 원장님이 미리 준비해 두실 수 있어요.' },
+          { who: 'guest', phase: 1, text: '어깨까지 오는 단발인데, 자연스럽게 말리는 걸로 하고 싶어요.' },
+          { who: 'ai', phase: 2, text: '네, 어깨 단발에 자연스러운 웨이브로 적어 둘게요. 이번 주 토요일은 12월 19일이고, 오후 3시 30분과 4시에 자리가 있어요. 어느 쪽이 편하세요?' },
+          { who: 'guest', phase: 2, text: '3시 30분이요.' },
+          { who: 'ai', phase: 2, text: '네, 12월 19일 토요일 오후 3시 30분, 펌으로 접수할게요. 성함과 연락처를 여쭤볼게요.' },
+          { who: 'guest', phase: 2, text: '김서연이고, 010-0000-5678이요.' },
+          { who: 'ai', phase: 2, text: '김서연님, 010-0000-5678 맞으시죠? 예약 확정 문자를 보내드릴게요. 시술 전날에 한 번 더 안내 문자 드려도 괜찮을까요?' },
+          { who: 'guest', phase: 3, text: '네, 보내주세요.' },
+          { who: 'ai', phase: 3, text: '감사합니다. 12월 19일 토요일 오후 3시 30분, 펌 예약 접수했고 확인 문자 보내드렸어요. 시술 시간과 금액은 원장님 확인 후 문자로 함께 안내드릴게요. 주차나 오시는 길 궁금하시면 말씀해 주세요. 감사합니다.' }
+        ],
+        sms: {
+          to: '010-0000-5678 · 발송 완료',
+          body: '[' + n + '] 김서연님, 예약이 접수되었습니다.\n▸ 일시: 12월 19일(토) 오후 3:30\n▸ 시술: 펌 (어깨 단발 · 자연스러운 웨이브)\n▸ 소요·금액: 원장님 확인 후 안내\n▸ 변경·취소: 이 번호로 전화 주세요.'
+        },
+        owner: {
+          body: '[' + n + '] 새 예약 1건\n· 김서연 / 010-0000-5678 (첫 방문)\n· 12/19(토) 15:30 · 펌 (어깨 단발, 자연스러운 웨이브)\n· ★확인 필요: 시술 시간·금액 → 손님께 문자 안내 약속\n· 통화 ' + stamp + ' · AI 접수'
+        }
+      };
+    }
+
+    /* ② 당일 예약 변경 — 시간 문의 */
+    if (index === 1) {
+      return {
+        phases: ['AI 인사', '예약 확인', '변경 시간 조회', '변경 확정', '문자·원장님 알림'],
+        messages: [
+          { who: 'ai', phase: 0, text: '안녕하세요, ' + n + '입니다. AI 접수원이 받고 있습니다. 통화 내용은 예약 확인을 위해서만 기록돼요. 원하시면 언제든 원장님께 연결해 드릴게요. 어떤 도움이 필요하세요?' },
+          { who: 'guest', phase: 1, text: '오늘 3시에 커트 예약했는데, 5시로 바꿀 수 있을까요?' },
+          { who: 'ai', phase: 1, text: '네, 확인해 드릴게요. 성함과 예약하실 때 남기신 연락처 뒤 네 자리만 알려주세요.' },
+          { who: 'guest', phase: 1, text: '김서연이고, 5678이요.' },
+          { who: 'ai', phase: 1, text: '김서연님, 오늘 오후 3시 커트 예약 확인됐어요. 오늘 5시로 옮길 수 있는지 확인해 볼게요. 잠시만요.' },
+          { who: 'ai', phase: 2, text: '네, 오늘은 5시 자리가 있어요. 5시로 바꿔 드릴까요? 6시도 가능합니다.' },
+          { who: 'guest', phase: 2, text: '5시로 해 주세요.' },
+          { who: 'ai', phase: 3, text: '네, 오늘 12월 17일 목요일 오후 5시, 커트로 변경했어요. 변경된 내용으로 문자 보내드렸습니다. 늦어지실 것 같으면 이 번호로 미리 전화 주세요. 감사합니다.' }
+        ],
+        sms: {
+          to: '010-0000-5678 · 발송 완료',
+          body: '[' + n + '] 김서연님, 예약이 변경되었습니다.\n▸ 기존: 12월 17일(목) 오후 3:00 · 커트\n▸ 변경: 12월 17일(목) 오후 5:00 · 커트\n▸ 늦으실 경우 이 번호로 연락 주세요.'
+        },
+        owner: {
+          body: '[' + n + '] 예약 변경\n· 김서연 / 010-0000-****\n· 12/17(목) 15:00 → 17:00 · 커트\n· 손님 요청으로 변경 · 변경 문자 발송 완료\n· 통화 ' + stamp + ' · AI 접수'
+        }
+      };
+    }
+
+    /* ③ 가격·소요시간·주차·두피/가발 문의 — 모르는 값은 확인 후 안내 */
+    if (index === 2) {
+      return {
+        phases: ['AI 인사', '무엇이 궁금한지', '아는 것은 바로 안내', '모르는 것은 확인 후', '원장님 확인 알림'],
+        messages: [
+          { who: 'ai', phase: 0, text: '안녕하세요, ' + n + '입니다. AI 접수원이 받고 있습니다. 통화 내용은 예약 확인을 위해서만 기록돼요. 원하시면 언제든 원장님께 연결해 드릴게요. 어떤 도움이 필요하세요?' },
+          { who: 'guest', phase: 1, text: '염색 얼마예요? 요즘 정수리 쪽이 비어 보여서 두피 상담도 받고 싶고요.' },
+          { who: 'ai', phase: 1, text: '네, 염색 가격과 두피 상담, 두 가지를 여쭤보셨네요. 하나씩 확인해서 안내드릴게요.' },
+          { who: 'ai', phase: 2, text: hoursSentence(s) + ' 두피 상담은 원장님이 직접 두피 상태를 보고 안내해 드려요. 탈모 진단이나 치료는 미용실에서 할 수 있는 일이 아니라서, 원장님이 상담 후에 필요한 부분만 말씀드립니다.' },
+          { who: 'guest', phase: 2, text: '그럼 염색 가격이랑 걸리는 시간은요? 주차도 되나요?' },
+          { who: 'ai', phase: 3, text: '염색 가격과 소요 시간, 주차는 제가 확인된 안내가 없어서 지어내면 안 될 것 같아요. 원장님께 여쭤보고 정확하게 문자로 알려드릴게요. 성함과 연락처만 남겨 주시면 돼요.' },
+          { who: 'guest', phase: 3, text: '이수민, 010-0000-2233이요.' },
+          { who: 'ai', phase: 3, text: '이수민님, 010-0000-2233 맞으시죠? 염색 가격과 소요 시간, 주차 안내를 원장님 확인 후 문자로 보내드릴게요. 두피 상담 예약도 함께 잡아 드릴까요?' },
+          { who: 'guest', phase: 4, text: '상담은 다음에 생각해 볼게요. 문자 주세요.' },
+          { who: 'ai', phase: 4, text: '네, 알겠습니다. 확인되는 대로 문자 드릴게요. 궁금한 점 있으면 다시 전화 주세요. 감사합니다.' }
+        ],
+        sms: {
+          to: '010-0000-2233 · 발송 완료',
+          body: '[' + n + '] 이수민님, 문의 접수했어요.\n▸ 문의: 염색 가격·소요 시간, 주차 가능 여부\n▸ 두피 상담: 원장님 직접 상담 안내\n▸ 원장님 확인 후 문자로 안내드립니다.'
+        },
+        owner: {
+          body: '[' + n + '] ★확인 필요 · 문의 1건\n· 이수민 / 010-0000-2233\n· 염색 가격 → 회신 필요\n· 염색 소요 시간 → 회신 필요\n· 주차 가능 여부 → 회신 필요\n· 두피 상담 안내 (탈모 진단·치료 표현 없이)\n· 손님께 ‘확인 후 문자’ 약속함'
+        }
+      };
+    }
+
+    /* ④ 원장님 직접 통화 요청 — 예외 처리 */
+    return {
+      phases: ['AI 인사', '요청 접수', '원장님 연결 시도', '콜백 접수', '긴급 메모 전달'],
+      messages: [
+        { who: 'ai', phase: 0, text: '안녕하세요, ' + n + '입니다. AI 접수원이 받고 있습니다. 통화 내용은 예약 확인을 위해서만 기록돼요. 원하시면 언제든 원장님께 연결해 드릴게요. 어떤 도움이 필요하세요?' },
+        { who: 'guest', phase: 1, text: 'AI 말고 원장님 좀 바꿔 주세요.' },
+        { who: 'ai', phase: 1, text: '네, 알겠습니다. 원장님께 바로 연결해 드릴게요. 잠시만 기다려 주세요.' },
+        { who: 'ai', phase: 2, text: '… 연결 중 … 원장님이 지금 시술 중이세요. 대신 성함과 연락처를 남겨 주시면, 확인되는 대로 원장님이 직접 전화드리게 전해드릴게요.' },
+        { who: 'guest', phase: 3, text: '박지은이고, 010-0000-4321이요. 오늘 저녁에는 통화할 수 있을까요?' },
+        { who: 'ai', phase: 3, text: '박지은님, 010-0000-4321 맞으시죠? 오늘 저녁 통화 희망으로 적어 둘게요. 원장님께 바로 전달드리고, 가능한 시간에 연락드리게 하겠습니다.' },
+        { who: 'guest', phase: 3, text: '네, 부탁드려요.' },
+        { who: 'ai', phase: 4, text: '감사합니다. 원장님 확인 후 연락드릴게요. 급하신 일이면 이 번호로 문자도 남겨 주세요. 감사합니다.' }
+      ],
+      sms: {
+        to: '010-0000-4321 · 발송 완료',
+        body: '[' + n + '] 박지은님, 원장님 직접 통화 요청을 접수했어요.\n▸ 요청: 원장님과 직접 통화\n▸ 희망: 오늘 저녁\n▸ 확인되는 대로 원장님이 직접 연락드립니다.'
+      },
+      owner: {
+        body: '[' + n + '] ★긴급 · 직접 통화 요청\n· 박지은 / 010-0000-4321\n· “AI 말고 원장님” 요청 → 연결 시도, 시술 중 응답 없음\n· 희망: 오늘 저녁 통화\n· 확인 즉시 원장님이 직접 전화'
+      }
+    };
+  }
+
+  /* ═════════════════════════ 6. 데모 엔진 ═════════════════════════ */
   var demo = {
     index: 0,
     shown: 0,
@@ -316,17 +404,19 @@
     seconds: 0,
     timerId: null,
     soundOn: false,
-    waits: []
+    waits: [],
+    data: null
   };
 
   var demoDom = {};
   var speechSupported = ('speechSynthesis' in window) && (typeof window.SpeechSynthesisUtterance === 'function');
   var speechTimer = null;
   var typingEl = null;
+  var koVoice = null;
 
   function cacheDemoDom() {
     demoDom = {
-      phone: $('.phone'),
+      phone: $('#demoPhone'),
       store: $('#demoStore'),
       avatar: $('#demoAvatar'),
       stateText: $('#demoCallStateText'),
@@ -346,8 +436,14 @@
       ownerCard: $('#ownerCard'),
       ownerBody: $('#ownerBody'),
       setup: $('#setupChips'),
+      setupTitle: $('#setupTitle'),
       panel: $('#demoPanel'),
-      tabs: $$('.demo-tab')
+      scenarios: $$('.scenario-btn'),
+      shopInput: $('#shopInput'),
+      shopForm: $('#shopForm'),
+      shopChips: $$('.shop-chip'),
+      shopStatus: $('#shopStatus'),
+      copyLink: $('#copyShopLink')
     };
   }
 
@@ -373,7 +469,22 @@
     demo.waits = [];
   }
 
-  /* 음성 합성(브라우저 내장 한국어 음성) — 선택 기능 */
+  /* ── 음성 합성 (브라우저 내장 한국어 음성) ── */
+  function pickVoice() {
+    if (!speechSupported) return null;
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { return null; }
+    if (!voices.length) return null;
+    var ko = voices.filter(function (v) { return /^ko/i.test(v.lang || ''); });
+    if (!ko.length) return null;
+    var prefer = ['Yuna', '유나', 'Google', 'Siri', 'Heami', 'SunHi', 'Narae', 'female'];
+    for (var i = 0; i < prefer.length; i++) {
+      for (var j = 0; j < ko.length; j++) {
+        if ((ko[j].name || '').toLowerCase().indexOf(prefer[i].toLowerCase()) > -1) return ko[j];
+      }
+    }
+    return ko[0];
+  }
   function stopSpeech() {
     if (!speechSupported) return;
     if (speechTimer) { clearTimeout(speechTimer); speechTimer = null; }
@@ -393,20 +504,25 @@
         window.speechSynthesis.cancel();
         var u = new window.SpeechSynthesisUtterance(text);
         u.lang = 'ko-KR';
-        u.rate = 1.05;
-        u.pitch = who === 'ai' ? 1 : 1.12;
-        var voices = [];
-        try { voices = window.speechSynthesis.getVoices() || []; } catch (e) {}
-        var ko = voices.filter(function (v) { return (v.lang || '').toLowerCase().indexOf('ko') === 0; });
-        if (ko.length) u.voice = ko[0];
+        u.rate = 1.03;
+        u.pitch = who === 'ai' ? 1.02 : 1.12;
+        u.volume = 1;
+        if (!koVoice) koVoice = pickVoice();
+        if (koVoice) u.voice = koVoice;
         u.onend = finish;
         u.onerror = finish;
-        speechTimer = setTimeout(finish, Math.min(16000, 3000 + text.length * 150));
+        speechTimer = setTimeout(finish, Math.min(20000, 2200 + text.length * 190));
         window.speechSynthesis.speak(u);
       } catch (err) {
         finish();
       }
     });
+  }
+  if (speechSupported) {
+    try {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = function () { koVoice = pickVoice(); };
+    } catch (e) {}
   }
 
   function scrollTranscript() {
@@ -432,7 +548,7 @@
     div.className = 'msg msg--' + (msg.who === 'ai' ? 'ai' : 'guest');
     var who = document.createElement('span');
     who.className = 'msg-who';
-    who.textContent = msg.who === 'ai' ? 'AI 접수원' : '고객';
+    who.textContent = msg.who === 'ai' ? 'AI 접수원' : '손님';
     var txt = document.createElement('span');
     txt.textContent = msg.text;
     div.appendChild(who);
@@ -441,7 +557,13 @@
     scrollTranscript();
   }
 
+  function data() {
+    if (!demo.data) demo.data = buildScenario(demo.index, shop);
+    return demo.data;
+  }
+
   function setPhase(phase) {
+    var phases = data().phases;
     demoDom.phaseSegs.forEach(function (seg, i) {
       seg.classList.toggle('is-done', i < phase);
       seg.classList.toggle('is-active', i === phase);
@@ -451,10 +573,10 @@
       demoDom.phaseCaption.textContent = '재생을 누르면 통화가 시작됩니다';
     } else if (phase >= 4) {
       demoDom.phaseCount.textContent = '5 / 5 단계';
-      demoDom.phaseCaption.textContent = PHASES[4] + ' 발송 완료';
+      demoDom.phaseCaption.textContent = phases[4] + ' 완료';
     } else {
       demoDom.phaseCount.textContent = (phase + 1) + ' / 5 단계';
-      demoDom.phaseCaption.textContent = PHASES[phase];
+      demoDom.phaseCaption.textContent = phases[phase];
     }
   }
 
@@ -484,45 +606,103 @@
     if (demoDom.phone) demoDom.phone.classList.remove('is-live');
     demoDom.stateText.textContent = '전화 대기 중';
 
-    Array.prototype.slice.call(demoDom.transcript.querySelectorAll('.msg')).forEach(function (n) { n.remove(); });
+    Array.prototype.slice.call(demoDom.transcript.querySelectorAll('.msg')).forEach(function (nd) { nd.remove(); });
     if (demoDom.empty) demoDom.empty.hidden = false;
     demoDom.transcript.scrollTop = 0;
 
     demoDom.smsCard.dataset.state = 'waiting';
     demoDom.ownerCard.dataset.state = 'waiting';
-    demoDom.smsBody.textContent = '대화가 끝나면 손님에게 발송되는 예약 확정 문자가 여기에 표시됩니다.';
-    demoDom.ownerBody.textContent = '통화가 끝나면 사장님께 가는 요약 알림이 여기에 표시됩니다.';
-    demoDom.smsTo.textContent = '예약이 확정되면 자동 발송';
+    demoDom.smsBody.textContent = '통화가 끝나면 손님께 발송되는 문자가 여기에 표시됩니다.';
+    demoDom.ownerBody.textContent = '통화가 끝나면 원장님 휴대폰에 도착하는 요약 알림이 여기에 표시됩니다.';
+    demoDom.smsTo.textContent = '통화가 끝나면 자동 발송';
 
     setPhase(-1);
     demoDom.play.textContent = '▶ 대화 재생';
     demoDom.next.disabled = false;
   }
 
-  function loadScenario(i) {
-    var sc = SCENARIOS[i];
-    if (!sc) return;
-    demo.index = i;
-    demoDom.tabs.forEach(function (btn) {
-      var active = Number(btn.dataset.scenario) === i;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-selected', String(active));
-      btn.tabIndex = active ? 0 : -1;
-    });
-    if (demoDom.panel) demoDom.panel.setAttribute('aria-labelledby', demoDom.tabs[i].id);
-    demoDom.store.textContent = sc.store;
-    demoDom.avatar.textContent = sc.initial;
+  function renderShop() {
+    if (!demoDom.store) return;
+    var initial = '';
+    try { initial = Array.from(shop.name)[0] || '살'; } catch (e) { initial = shop.name.charAt(0) || '살'; }
+    demoDom.store.textContent = shop.name;
+    demoDom.avatar.textContent = initial;
+
     demoDom.setup.textContent = '';
-    sc.setup.forEach(function (item) {
+    var chips = [];
+    if (shop.region) chips.push(shop.region);
+    chips.push('영업 ' + shop.hoursShort + ' · ' + shop.closedShort);
+    if (shop.policy) chips.push(shop.policy);
+    chips.push('메뉴·가격: 원장님 확인 후 안내');
+    chips.push('예약 접수 → 문자·카톡 알림');
+    chips.forEach(function (item) {
       var li = document.createElement('li');
       li.textContent = item;
       demoDom.setup.appendChild(li);
     });
+    if (demoDom.setupTitle) {
+      demoDom.setupTitle.textContent = shop.sample ? '이 매장의 AI 세팅 예시' : '‘' + shop.name + '’ 세팅 예시';
+    }
+  }
+
+  function loadScenario(i) {
+    demo.index = i;
+    demoDom.scenarios.forEach(function (btn) {
+      var active = Number(btn.dataset.scenario) === i;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    demo.data = buildScenario(i, shop);
     resetDemoState();
   }
 
+  function applyShop(rawName, opts) {
+    opts = opts || {};
+    var name = clean(rawName);
+    if (!name) {
+      if (demoDom.shopStatus) demoDom.shopStatus.textContent = '매장 이름을 먼저 넣어 주세요. (예: 살롱드블러썸)';
+      if (demoDom.shopInput) demoDom.shopInput.focus();
+      return;
+    }
+    if (name.length > 24) name = name.slice(0, 24);
+    shop = makeShop(name);
+    if (demoDom.shopInput) demoDom.shopInput.value = shop.name;
+    demoDom.shopChips.forEach(function (chip) {
+      chip.classList.toggle('is-active', clean(chip.dataset.shop).replace(/\s/g, '') === shop.name.replace(/\s/g, ''));
+    });
+    renderShop();
+    demo.data = buildScenario(demo.index, shop);
+    resetDemoState();
+
+    if (demoDom.shopStatus) {
+      demoDom.shopStatus.textContent = opts.fromParam
+        ? '주소에 담긴 ‘' + shop.name + '’을(를) 적용했습니다. ①~④ 중 하나를 눌러 재생해 보세요.'
+        : '‘' + shop.name + '’으로 바뀌었습니다. ①~④ 중 하나를 눌러 재생해 보세요.';
+    }
+    syncUrl(shop.name);
+  }
+
+  function syncUrl(name) {
+    try {
+      var url = new URL(window.location.href);
+      url.searchParams.set('shop', name);
+      window.history.replaceState(null, '', url.toString());
+    } catch (e) {}
+  }
+
+  function demoLink() {
+    try {
+      var url = new URL(window.location.href);
+      url.searchParams.set('shop', shop.name);
+      url.hash = 'demo';
+      return url.toString();
+    } catch (e) {
+      return window.location.href;
+    }
+  }
+
   function finishDemo() {
-    var sc = SCENARIOS[demo.index];
+    var sc = data();
     demo.playing = false;
     demo.run += 1;
     stopTimer();
@@ -541,8 +721,7 @@
   }
 
   function playDemo() {
-    var sc = SCENARIOS[demo.index];
-    if (!sc) return;
+    var sc = data();
     if (demo.shown >= sc.messages.length) resetDemoState();
 
     demo.playing = true;
@@ -568,13 +747,13 @@
 
   function runAuto(run) {
     var token = demo.token;
-    var sc = SCENARIOS[demo.index];
 
     function stillOk() {
       return demo.run === run && demo.playing && demo.token === token;
     }
 
     (function step() {
+      var sc = data();
       if (!stillOk() || demo.shown >= sc.messages.length) {
         if (stillOk() && demo.shown >= sc.messages.length) finishDemo();
         return;
@@ -582,7 +761,7 @@
       var msg = sc.messages[demo.shown];
       showTyping(msg.who);
 
-      sleep(Math.min(1900, 600 + msg.text.length * 15)).then(function (ok) {
+      sleep(Math.min(1800, 520 + msg.text.length * 13)).then(function (ok) {
         if (!ok) return;
         hideTyping();
         if (!stillOk()) return;
@@ -590,32 +769,29 @@
         demo.shown += 1;
         setPhase(msg.phase);
 
-        if (demo.shown >= sc.messages.length) {
-          if (demo.soundOn) {
-            speak(msg.text, msg.who).then(function () {
-              if (!stillOk()) return;
-              sleep(280).then(function (ok2) { if (ok2 && stillOk()) finishDemo(); });
-            });
+        var myRun = run;
+        var next = function () {
+          if (!stillOk()) return;
+          if (demo.shown >= sc.messages.length) {
+            sleep(300).then(function (ok2) { if (ok2 && stillOk()) finishDemo(); });
           } else {
-            sleep(620).then(function (ok2) { if (ok2 && stillOk()) finishDemo(); });
+            sleep(560).then(function (ok2) { if (ok2 && stillOk()) step(); });
           }
-          return;
-        }
-
+        };
         if (demo.soundOn) {
           speak(msg.text, msg.who).then(function () {
-            if (!stillOk()) return;
-            sleep(280).then(function (ok2) { if (ok2 && stillOk()) step(); });
+            if (demo.run !== myRun) return;
+            next();
           });
         } else {
-          sleep(620).then(function (ok2) { if (ok2 && stillOk()) step(); });
+          next();
         }
       });
     })();
   }
 
   function manualNext() {
-    var sc = SCENARIOS[demo.index];
+    var sc = data();
     if (!sc || demo.shown >= sc.messages.length) return;
 
     if (demo.playing) {
@@ -648,26 +824,14 @@
     cacheDemoDom();
     if (!demoDom.play) return;
 
-    demoDom.tabs.forEach(function (btn) {
+    demoDom.scenarios.forEach(function (btn) {
       btn.addEventListener('click', function () {
         loadScenario(Number(btn.dataset.scenario));
-      });
-      btn.addEventListener('keydown', function (e) {
-        var idx = Number(btn.dataset.scenario);
-        var nextIdx = null;
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % SCENARIOS.length;
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + SCENARIOS.length) % SCENARIOS.length;
-        if (e.key === 'Home') nextIdx = 0;
-        if (e.key === 'End') nextIdx = SCENARIOS.length - 1;
-        if (nextIdx === null) return;
-        e.preventDefault();
-        loadScenario(nextIdx);
-        demoDom.tabs[nextIdx].focus();
       });
     });
 
     demoDom.play.addEventListener('click', function () {
-      var sc = SCENARIOS[demo.index];
+      var sc = data();
       if (demo.playing) { pauseDemo(); return; }
       if (demo.shown >= sc.messages.length) resetDemoState();
       playDemo();
@@ -679,29 +843,109 @@
       resetDemoState();
     });
 
-    if (speechSupported) {
-      demoDom.sound.hidden = false;
-      demoDom.sound.textContent = '🔇 소리 켜기';
+    if (!speechSupported) {
+      demoDom.sound.disabled = true;
+      demoDom.sound.textContent = '음성 미지원 브라우저';
+      demoDom.sound.title = '이 브라우저는 음성 재생을 지원하지 않아 대화는 텍스트로 진행됩니다.';
+    } else {
       demoDom.sound.addEventListener('click', function () {
         demo.soundOn = !demo.soundOn;
         demoDom.sound.setAttribute('aria-pressed', String(demo.soundOn));
-        demoDom.sound.textContent = demo.soundOn ? '🔊 소리 켜짐' : '🔇 소리 켜기';
-        if (!demo.soundOn) stopSpeech();
+        demoDom.sound.textContent = demo.soundOn ? '🔇 음성 끄기' : '🔊 음성으로 듣기';
+        if (demo.soundOn) {
+          koVoice = pickVoice();
+          if (demo.playing) {
+            /* 재생 중에 켜면 다음 대사부터 음성으로 이어집니다. */
+          }
+        } else {
+          stopSpeech();
+        }
       });
     }
 
-    loadScenario(0);
+    /* 매장 이름 입력 · 샘플 칩 */
+    if (demoDom.shopForm) {
+      demoDom.shopForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        applyShop(demoDom.shopInput ? demoDom.shopInput.value : '');
+      });
+    }
+    demoDom.shopChips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        applyShop(chip.dataset.shop);
+        if (demoDom.phone) {
+          var y = demoDom.phone.getBoundingClientRect().top + window.scrollY - 80;
+          if (window.scrollY > y || window.scrollY < y - window.innerHeight) {
+            window.scrollTo({ top: y, behavior: smoothPref() });
+          }
+        }
+      });
+    });
+
+    /* 데모 링크 복사 */
+    if (demoDom.copyLink) {
+      demoDom.copyLink.addEventListener('click', function () {
+        var link = demoLink();
+        var done = function (ok) {
+          if (!demoDom.shopStatus) return;
+          demoDom.shopStatus.textContent = ok
+            ? '데모 링크를 복사했습니다. 원장님께 문자로 보내면 ‘' + shop.name + '’ 이름으로 열립니다.'
+            : '복사가 잘 되지 않았어요. 주소창의 링크를 직접 복사해 주세요: ' + link;
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(link).then(function () { done(true); }, function () { done(fallbackCopy(link)); });
+        } else {
+          done(fallbackCopy(link));
+        }
+      });
+    }
+
+    /* 시작 매장: ?shop=매장이름 → 김포 샘플 → 기본 예시 */
+    var param = '';
+    try {
+      param = new URL(window.location.href).searchParams.get('shop') || '';
+    } catch (e) {}
+    if (clean(param)) {
+      applyShop(param, { fromParam: true });
+    } else {
+      shop = DEFAULT_SHOP;
+      if (demoDom.shopInput) demoDom.shopInput.value = '';
+      demoDom.shopChips.forEach(function (c) { c.classList.remove('is-active'); });
+      renderShop();
+      demo.data = buildScenario(demo.index, shop);
+      resetDemoState();
+    }
   }
 
-  /* ═════════════════════════ 5. 신청 폼 · 요약 복사 ═════════════════════════ */
+  /* ═════════════════════════ 7. 신청 폼 · 요약 복사 ═════════════════════════ */
   var CONTACT = {
-    phone: (document.body.dataset.contactPhone || '').trim(),
-    email: (document.body.dataset.contactEmail || '').trim(),
-    kakao: (document.body.dataset.contactKakao || '').trim(),
-    demo: (document.body.dataset.demoNumber || '').trim()
+    phone: clean(document.body.dataset.contactPhone),
+    email: clean(document.body.dataset.contactEmail),
+    kakao: clean(document.body.dataset.contactKakao),
+    demo: clean(document.body.dataset.demoNumber)
   };
 
   function telDigits(s) { return String(s).replace(/[^0-9+]/g, ''); }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (err) {
+      return false;
+    }
+  }
 
   function initContact() {
     var list = $('#contactList');
@@ -763,14 +1007,14 @@
     var fields = {
       shopName: $('#shopName'),
       phone: $('#phone'),
-      industry: $('#industry'),
+      shopType: $('#shopType'),
       manager: $('#manager'),
       memo: $('#memo')
     };
     var errorEls = {
       shopName: $('#err-shopName'),
       phone: $('#err-phone'),
-      industry: $('#err-industry')
+      shopType: $('#err-shopType')
     };
     var lastSummary = '';
 
@@ -790,9 +1034,9 @@
 
     function validate() {
       var firstBad = null;
-      var shop = fields.shopName.value.trim();
-      if (!shop) {
-        setError('shopName', '상호를 입력해 주세요.');
+      var shopName = fields.shopName.value.trim();
+      if (!shopName) {
+        setError('shopName', '매장 이름을 입력해 주세요.');
         firstBad = firstBad || fields.shopName;
       } else setError('shopName', '');
 
@@ -806,20 +1050,20 @@
         firstBad = firstBad || fields.phone;
       } else setError('phone', '');
 
-      if (!fields.industry.value) {
-        setError('industry', '희망 업종을 선택해 주세요.');
-        firstBad = firstBad || fields.industry;
-      } else setError('industry', '');
+      if (!fields.shopType.value) {
+        setError('shopType', '매장 형태를 선택해 주세요.');
+        firstBad = firstBad || fields.shopType;
+      } else setError('shopType', '');
 
       return firstBad;
     }
 
     function buildSummary() {
-      var lines = ['[AI 리셉션 14일 무료 파일럿 신청]'];
-      lines.push('· 상호: ' + fields.shopName.value.trim());
+      var lines = ['[미용실 AI 접수원 14일 무료 파일럿 신청]'];
+      lines.push('· 매장: ' + fields.shopName.value.trim());
       lines.push('· 연락처: ' + fields.phone.value.trim());
-      lines.push('· 희망 업종: ' + fields.industry.value);
-      if (fields.manager.value.trim()) lines.push('· 담당자: ' + fields.manager.value.trim());
+      lines.push('· 매장 형태: ' + fields.shopType.value);
+      if (fields.manager.value.trim()) lines.push('· 원장님: ' + fields.manager.value.trim());
       if (fields.memo.value.trim()) lines.push('· 요청사항: ' + fields.memo.value.trim().replace(/\s*\n\s*/g, ' '));
       return lines.join('\n');
     }
@@ -827,7 +1071,7 @@
     ['shopName', 'phone'].forEach(function (name) {
       fields[name].addEventListener('input', function () { setError(name, ''); });
     });
-    fields.industry.addEventListener('change', function () { setError('industry', ''); });
+    fields.shopType.addEventListener('change', function () { setError('shopType', ''); });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -857,26 +1101,6 @@
       form.hidden = false;
       fields.shopName.focus();
     });
-
-    function fallbackCopy(text) {
-      try {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.top = '-1000px';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        ta.setSelectionRange(0, ta.value.length);
-        var ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        return ok;
-      } catch (err) {
-        return false;
-      }
-    }
 
     copyBtn.addEventListener('click', function () {
       var text = lastSummary || summaryText.textContent;
